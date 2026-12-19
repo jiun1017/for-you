@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>本喵開庭</title>
+<meta name="claude:search" content="A cute courtroom game for couples, in Traditional Chinese, starring photos of two real cats. The boyfriend lists things he did badly and his fix for each; the girlfriend is the judge and presses agree or reject. A white kitten or a glaring tabby fills the screen with a paw stamp. It ends with the approval rate and how many were agreed, with a short clip of both cats cuddling and a closing letter that opens full screen. Background music with an on/off button. Pink page, white card. Also: couple quiz, apology game, cat court.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
+<style>
+/* 一套固定配色，取自兩隻貓：鼻子的粉紅、虎斑的棕 */
+:root{color-scheme:light;--bg:#f7bfc6;--bg2:#f2aab4;--ink:#4a2f22;--soft:#83685b;--line:#f0dcd9;--yes:#cb3a60;--no:#65432f}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 Huninn,"PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+h1,h2,p,ol{margin:0;padding:0}h1,h2{font-weight:400;line-height:1.2;text-wrap:balance}
+button,textarea{font:inherit;color:inherit}
+button{min-height:48px;padding:8px 20px;border:2px solid var(--line);border-radius:99px;background:#fff;cursor:pointer}
+button:active{transform:translateY(2px)}
+.main{background:var(--yes);border-color:var(--yes);color:#fff}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="paw" viewBox="0 0 200 190"><ellipse cx="32" cy="82" rx="19" ry="27" transform="rotate(-24 32 82)"/><ellipse cx="76" cy="36" rx="21" ry="31" transform="rotate(-8 76 36)"/><ellipse cx="124" cy="36" rx="21" ry="31" transform="rotate(8 124 36)"/><ellipse cx="168" cy="82" rx="19" ry="27" transform="rotate(24 168 82)"/><path d="M100 76C142 76 178 122 173 154C168 188 130 181 100 181C70 181 32 188 27 154C22 122 58 76 100 76Z"/></symbol></svg>
+<style>
+header{position:relative;overflow:hidden;padding-top:22px;text-align:center}
+header>.bgpaw{position:absolute;fill:var(--bg2);width:130px;height:124px}
+#mus{position:absolute;z-index:2;right:12px;top:12px;width:46px;min-height:46px;padding:0;display:grid;place-items:center;border-color:#fff}
+#mus svg{width:24px;height:24px;fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#mus[aria-pressed=true] .off{display:none}#mus[aria-pressed=false] .n{opacity:.45}
+h1{font-size:30px;line-height:1.05;position:relative}
+[data-view=start] h1{font-size:clamp(46px,13vw,68px)}
+#say{position:relative;display:inline-block;margin-top:14px;padding:7px 20px;border-radius:99px;background:#fff;font-size:18px}
+#say::after{content:"";position:absolute;bottom:-9px;left:24%;border:10px solid transparent;border-top-color:#fff;border-bottom:0}
+#say.r::after{left:auto;right:24%}
+#cats{position:relative;display:flex;justify-content:center;gap:clamp(4px,3vw,28px);margin-top:12px;padding:0 12px;height:clamp(138px,38vw,226px)}
+.cat{width:clamp(164px,45vw,270px);transform-origin:50% 90%;transition:transform .25s}
+.cat svg{display:block;width:100%}.cat.talk{animation:nod .5s}
+@keyframes nod{35%{transform:translateY(-10px) rotate(-3deg)}70%{transform:rotate(2deg)}}
+</style>
+<header id="court" data-view="start">
+  <svg class="bgpaw" style="left:-34px;top:70px;transform:rotate(-24deg)"><use href="#paw"/></svg>
+  <svg class="bgpaw" style="right:-30px;top:16px;transform:rotate(22deg)"><use href="#paw"/></svg>
+  <svg class="bgpaw" style="left:12%;top:-64px;transform:rotate(14deg)"><use href="#paw"/></svg>
+  <button id="mus" aria-pressed="false" aria-label="背景音樂"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="n"><path d="M9 18V5.5L20 3.5V16"/><circle cx="6" cy="18" r="3" fill="#4a2f22"/><circle cx="17" cy="16" r="3" fill="#4a2f22"/></g><path class="off" d="M3 3L21 21" stroke="#cb3a60" stroke-width="2.6"/></svg></button>
+  <audio id="bgm" src="bgm.mp3" loop preload="auto"></audio>
+  <h1>本喵開庭</h1>
+  <p id="say" aria-live="polite">今天要審誰？</p>
+  <div id="cats">
+    <div class="cat" id="white"><svg viewBox="0 0 300 276" role="img" aria-label="白色小貓">
+      <clipPath id="c1"><ellipse cx="150" cy="160" rx="136" ry="108"/></clipPath>
+      <g stroke="#fff" stroke-width="12" stroke-linejoin="round" fill="#fff"><path d="M24 128Q14 34 34 16Q50 6 122 64Z"/><path d="M276 128Q286 34 266 16Q250 6 178 64Z"/><ellipse cx="150" cy="160" rx="136" ry="108"/></g>
+      <path d="M38 104Q32 48 42 34Q54 32 92 68Z" fill="#f3a0ab"/><path d="M262 104Q268 48 258 34Q246 32 208 68Z" fill="#f3a0ab"/>
+      <image id="kit" href="kitten.jpg" x="14" y="50" width="272" height="224" preserveAspectRatio="xMidYMid slice" clip-path="url(#c1)"/></svg></div>
+    <div class="cat" id="tabby"><svg viewBox="0 0 300 276" role="img" aria-label="虎斑貓，眼神很兇">
+      <clipPath id="c2"><ellipse cx="150" cy="160" rx="136" ry="108"/></clipPath>
+      <g stroke="#fff" stroke-width="12" stroke-linejoin="round" fill="#8f6f50"><path d="M24 128Q14 34 34 16Q50 6 122 64Z"/><path d="M276 128Q286 34 266 16Q250 6 178 64Z"/><ellipse cx="150" cy="160" rx="136" ry="108"/></g>
+      <path d="M24 128Q14 34 34 16Q50 6 122 64Z" fill="#8f6f50"/><path d="M276 128Q286 34 266 16Q250 6 178 64Z" fill="#8f6f50"/>
+      <path d="M38 104Q32 48 42 34Q54 32 92 68Z" fill="#d99a8c"/><path d="M262 104Q268 48 258 34Q246 32 208 68Z" fill="#d99a8c"/>
+      <image id="tab" href="tabby-face.jpg" x="14" y="50" width="272" height="224" preserveAspectRatio="xMidYMid slice" clip-path="url(#c2)"/></svg></div>
+  </div>
+</header>
+
+<style>
+main{max-width:720px;margin:0 auto;padding:0 14px 56px;position:relative}
+main>section{background:#fff;border-radius:28px;padding:clamp(34px,5vw,44px) clamp(20px,4vw,36px) clamp(22px,4vw,34px);position:relative}
+#paws{position:absolute;z-index:1;top:-17px;left:0;right:0;display:flex;justify-content:center;gap:clamp(4px,3vw,28px);padding:0 12px;pointer-events:none}
+#paws div{width:clamp(164px,45vw,270px);display:flex;justify-content:space-evenly}
+#paws svg{width:clamp(42px,11vw,58px);height:auto}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}.row .main{flex:1 1 190px;font-size:21px;min-height:58px}.row button{flex:1 1 120px}
+.soft{color:var(--soft)}small{font-size:15px;color:var(--soft)}
+</style>
+<main>
+<div id="paws" aria-hidden="true"></div>
+<section id="start">
+  <p style="font-size:18px">被告自己招了 <span id="n0" style="font-size:26px;color:var(--yes)">28</span> 件做不好的地方，每件都附上解決方法。接受就按同意，不接受就按拒絕，兩隻陪審貓會幫妳蓋章。</p>
+  <div class="row"><button class="main" id="go">開庭</button></div>
+</section>
+
+<style>
+#prog{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+#prog button{min-height:44px;padding:4px 16px;font-size:15px}#prog button:disabled{opacity:.4;cursor:default}
+#prog div{flex:1;height:12px;border-radius:99px;background:var(--line);overflow:hidden}#prog i{display:block;height:100%;border-radius:99px;background:var(--bg2);transition:width .3s}
+#worst{display:inline-block;margin:0 0 8px;padding:2px 14px;border-radius:99px;background:var(--ink);color:#fff;font-size:15px}
+#fault{font-size:clamp(25px,5.6vw,33px);margin:2px 0 20px;overflow-wrap:anywhere;white-space:pre-line}
+#fixbox{background:#fdeeee;border-radius:20px;padding:16px 18px 18px;min-height:128px}
+#fix{font-size:19px;overflow-wrap:anywhere;white-space:pre-line}
+.vote{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}
+.vote button{min-height:74px;font-size:24px;color:#fff;display:flex;align-items:center;justify-content:center;gap:10px;background:var(--no);border-color:var(--no)}
+.vote svg{width:30px;height:29px;fill:#fff}.vote #yes{background:var(--yes);border-color:var(--yes)}
+.vote .on{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--ink)}
+</style>
+<section id="case" hidden>
+  <div id="prog"><button id="prev">上一案</button><div aria-hidden="true"><i id="pbar"></i></div><span id="pnum"></span></div>
+  <div aria-live="polite">
+    <p id="worst" hidden>被告自認最過分的一件</p>
+    <small style="display:block">我做不好的地方</small><h2 id="fault"></h2>
+    <div id="fixbox"><small>我的解決方法</small><p id="fix"></p></div>
+  </div>
+  <div class="vote"><button id="no"><svg aria-hidden="true"><use href="#paw"/></svg>拒絕</button><button id="yes"><svg aria-hidden="true"><use href="#paw"/></svg>同意</button></div>
+</section>
+
+<style>
+#top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 28px}
+#rate{font-size:clamp(84px,23vw,132px);line-height:1;color:var(--yes)}
+#count{font-size:clamp(22px,5vw,28px);line-height:1.4}
+#bar{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0}#bar svg{width:34px;height:32px;fill:var(--yes)}#bar .no{fill:var(--no)}
+figure{margin:22px auto 0;max-width:420px;text-align:center;font-size:19px}
+#last{display:block;width:100%;min-height:64px;margin-top:22px;font-size:22px}
+#nap{display:block;width:100%;aspect-ratio:9/10;object-fit:cover;border-radius:22px;background:var(--bg2);cursor:pointer;margin-bottom:8px}
+#list{list-style:none;margin-top:20px}#list li{display:grid;grid-template-columns:62px minmax(0,1fr);gap:14px;padding:16px 0;border-top:2px solid var(--line);overflow-wrap:anywhere}
+#list .flip{min-height:44px;padding:0;color:#fff;background:var(--yes);border-color:var(--yes);align-self:start}#list .no .flip{background:var(--no);border-color:var(--no)}
+textarea{width:100%;font-size:17px;line-height:1.5;padding:10px 14px;border:2px solid var(--line);border-radius:16px;background:#fff;resize:vertical;display:block}
+#list textarea{margin-top:10px}textarea::placeholder{color:var(--soft);opacity:1}
+</style>
+<section id="end" hidden>
+  <h2 style="font-size:22px">宣判：同意率</h2>
+  <div id="top"><div id="rate"></div><p id="count"></p></div>
+  <div id="bar" aria-hidden="true"></div>
+  <p id="ruling" style="font-size:19px"></p>
+  <figure><video id="nap" src="nap.mp4" poster="nap.jpg" muted loop playsinline preload="metadata" aria-label="兩隻貓窩在一起，虎斑在後面幫白貓舔毛"></video><figcaption>退庭。陪審貓先去睡了。</figcaption></figure>
+  <button class="main" id="last">最後獨白</button>
+  <p style="margin-top:14px"><small>想改判的話，點一下那題的「同意」或「拒絕」。</small></p>
+  <ol id="list"></ol>
+  <div class="row"><button class="main" id="copy">複製判決書</button><button id="again">重新開庭</button></div>
+</section>
+
+</main>
+
+<style>
+#pop{position:fixed;inset:0;z-index:9;background:#f7bfc6;overflow:hidden;cursor:pointer;visibility:hidden}
+#pop.on{visibility:visible}
+#pop img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%;opacity:0}
+#pop #pk{object-position:50% 8%}
+#pop.yes #pk,#pop.no #pt{opacity:1;animation:near 1.6s ease-out}
+@keyframes near{0%{transform:scale(1)}100%{transform:scale(1.08)}}
+#seal{position:absolute;left:50%;bottom:7vh;width:min(62vw,300px);margin-left:calc(min(62vw,300px)/-2);transform:rotate(-10deg);fill:var(--no);filter:drop-shadow(0 0 0 #fff)}
+#pop.up #seal{bottom:auto;top:6vh}#pop.up #pt{object-position:22% 50%}
+#seal use{stroke:#fff;stroke-width:9;paint-order:stroke}#pop.yes #seal{fill:var(--yes)}
+#pop.on #seal{animation:hit .34s .18s ease-in backwards}
+@keyframes hit{0%{transform:rotate(-10deg) scale(2.8);opacity:0}80%{transform:rotate(-10deg) scale(.94);opacity:1}}
+</style>
+<style>
+#mono{width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#3a2620;color:#fff3ee;overflow-y:auto;overscroll-behavior:contain}
+#mono::backdrop{background:#3a2620}
+#mono[open]{animation:in .6s}@keyframes in{from{opacity:0}}
+#mono .pic{height:min(44vh,420px);background:url(nap.jpg) 50% 30%/cover;-webkit-mask:linear-gradient(#000 45%,transparent);mask:linear-gradient(#000 45%,transparent)}
+#mono article{max-width:580px;margin:-34px auto 0;padding:0 26px 56px;position:relative}
+#mono p{font-size:20px;line-height:1.95;margin-bottom:26px;animation:rise .9s var(--d) backwards}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+#mono .hug{font-size:clamp(38px,11vw,52px);line-height:1.3;margin:40px 0 44px;color:#f7bfc6}
+#mono button{background:none;border-color:#f7bfc6;color:#fff3ee;padding:8px 34px}#mono :focus-visible{outline-color:#f7bfc6}
+</style>
+<dialog id="mono" tabindex="-1" aria-label="最後獨白">
+  <div class="pic"></div>
+  <article>
+    <p style="--d:0.5s">我知道我們之間還有愛，都有點不捨得，但好像都不知道怎麼重來了，有種疙瘩的感覺，好像復合也不會像以前那麼全心都投入了怎麼辦，</p>
+    <p style="--d:1.2s">我的疙瘩是好怕妳又會再次丟下我，如果我表現不好的話，不然可能就是怕復合後不會像以前那麼全心都投入了，這樣我可能會更加內耗，</p>
+    <p style="--d:1.9s">畢竟我們都傷害過彼此，妳可能也怕自己太失望，所以我們好像都有點武裝起來了，如果可以，妳可以把妳的疙瘩也講出來。</p>
+    <p style="--d:2.6s">我想現在可能是需要我願意改，還有妳也願意不顧一切的再相信我一遍吧。</p>
+    <p style="--d:3.3s">雖然我也好怕我不是妳的正確答案，我也好怕現在分析的頭頭是道，但情緒來的時候又忘記把妳擺第一了。</p>
+    <p class="hug" style="--d:4.0s">想抱抱...</p>
+    <button id="shut">關上</button>
+  </article>
+</dialog>
+
+<div id="pop" aria-hidden="true">
+  <img id="pk" src="kitten-full.jpg" alt=""><img id="pt" src="tabby-full.jpg" alt="">
+  <svg id="seal" viewBox="-8 -8 216 206"><use href="#paw" width="200" height="190"/><text id="sealt" x="100" y="150" text-anchor="middle" font-size="50" fill="#fff"></text></svg>
+</div>
+
+<script>
+{
+// ===== 案件內容（fault＝做不好的地方，fix＝解決方法，cat＝貓說的話）=====
+const SEED=[
+ {"id": "c1", "fault": "一直想偷看妳的訊息", "fix": "或許這就是我不成熟的原因吧，我都知道你是不會出軌的人，但我還是會被這種好奇心讓我想看。這好像真的沒有立竿見影的方法可以改，只能慢慢調整心態", "cat": ["手機放下", "tabby"]},
+ {"id": "c2", "fault": "跟我打遊戲壓力很大", "fix": "打遊戲時會多講點開心話，我現在才發現輸贏不是最重要的，重點是你陪我打遊戲的瞬間，那種愛你的感覺"},
+ {"id": "c3", "fault": "不融入妳打特戰的圈子，害妳都要找別人，然後我又在那邊吃醋", "fix": "主動認識妳的隊友。妳跟別人打的時候，我如果要吃醋的話，我就加入你們的遊戲，拿回我自己的女人。", "cat": ["最過分的來了", "tabby"], "worst": 1},
+ {"id": "c4", "fault": "不陪妳打遊戲", "fix": "我以前好像真的太常拒絕你了，讓你之後好像都沒有找過我打遊戲，我知道打遊戲可能是很好跟你維持關係的方式，所以我會愛上跟你打遊戲的，這樣也不會因為你要去打遊戲而讓我不能打電話，變成我的失望的"},
+ {"id": "c5", "fault": "不陪妳喝酒", "fix": "我是健身男，我之前好像都覺得喝酒會讓我變健身效果大減，而且有氣泡的酒都一下就會讓我好像嘔吐，以後會跟你小酌，而不是完全不喝，好像在看戲一樣"},
+ {"id": "c6", "fault": "不給情緒價值", "fix": "妳跟我分享事情時，我先放下手邊的事，好好回應妳的感受。開心的陪妳一起開心，難過的先抱抱妳。"},
+ {"id": "c7", "fault": "每次都只想先解決問題，而不是先處理妳的情緒", "fix": "吵架的我，好像就是會突然爆炸，但我覺得是要看吵架會讓心情不好多久，如果1個小時冷靜後就應該好好的講開了，這樣才不會造成持續傷害", "cat": ["先聽她說完", "tabby"]},
+ {"id": "c8", "fault": "不給妳刺青，還說妳不乖", "fix": "「不乖」那句話我收回，對不起。其實我後來覺得很好看。你還是最乖的，或許是我太死板了，替外話前幾天去買麵包時，有看到一個店員手上有小桃的刺青，超可愛的小桃，我那時候好想跟你分享喔"},
+ {"id": "c9", "fault": "不給妳開冷氣", "fix": "如果潮濕好像就跟不舒服一樣，你不舒服了，我卻還在管現在幾月不該開冷氣，我很抱歉，我錯了", "cat": ["我也要吹"]},
+ {"id": "c10", "fault": "太少主動誇獎妳", "fix": "我以前都覺得可愛放在心裡就好，但換為思考的話，我也會需要你的誇獎，如果我今天用心打扮，你卻沒有發現的話，我大概也會難過吧"},
+ {"id": "c11", "fault": "不給妳抓著雞雞睡覺", "fix": "即日起原則上開放。唯一的請求是抓輕一點，睡著以後不要突然用力。", "cat": ["這題我先迴避", "tabby"]},
+ {"id": "c12", "fault": "有點太黏，每週都黏，讓妳沒有自己的空間", "fix": "這可能需要你提前跟我預約，不然我可能會有突然難過的失落感", "cat": ["學學我們貓", "tabby"]},
+ {"id": "c13", "fault": "尿尿都不坐著尿", "fix": "我都以為不要尿出來就好，但我不知道ㄟ嘻嘻", "cat": ["我們都蹲好好的"]},
+ {"id": "c14", "fault": "有時會承諾做不到的事，讓妳很失望", "fix": "做得到才答應。不應該畫大餅的"},
+ {"id": "c15", "fault": "載妳上班，我卻表現得不情願", "fix": "我是大笨蛋，有一個這麼漂亮的女生座我後座，我應該要很有面子阿，我應該愛上載你的，這樣出門走路都有風了"},
+ {"id": "c16", "fault": "打槍妳的 AI 短劇", "fix": "哈哈哈哈，這看我心情再陪你看吧，看鬼片可能還比較願意", "cat": ["我可以演"]},
+ {"id": "c17", "fault": "沒有陪妳看鬼片", "fix": "我應該多多嘗試的，或許我會很怕，但好像也可以讓我們創造很多更好的回憶，而且居然被別人先陪你去看鬼片了，我真的後悔拒絕你", "cat": ["我不怕", "tabby"]},
+ {"id": "c18", "fault": "睡覺都在搶被子", "fix": "我就愛搶被被嘻", "cat": ["被子是我的"]},
+ {"id": "c19", "fault": "睡覺時不給抱睡", "fix": "睡前先抱，抱到妳睡著。半夜太熱翻開的話，早上起來補抱。"},
+ {"id": "c20", "fault": "穿短褲配長袖好解", "fix": "跟妳出門一定不會這樣亂搞了，而且冬天也要到了，會好好穿長褲", "cat": ["我只穿毛", "tabby"]},
+ {"id": "c21", "fault": "吵架不愛低頭", "fix": "我先開口說對不起，而且講清楚是哪裡不好，不會再大小聲的"},
+ {"id": "c22", "fault": "生氣時總是用冷冷的語氣回答妳", "fix": "生氣時我直接說「我現在有點氣，給我 20 分鐘」，時間到由我回來好好講，不用冷冷的語氣對妳。", "cat": ["冷冷的是我的", "tabby"]},
+ {"id": "c23", "fault": "我家的床太難睡", "fix": "明年五月就換租屋處了呀", "cat": ["我也要試躺"]},
+ {"id": "c24", "fault": "妳聽最喜歡的芒果醬，我會生氣", "fix": "偶爾聽還可以，不要再我清理門的時候聽就好哈哈哈哈"},
+ {"id": "c25", "fault": "借妳的衣服，我還很急著要妳還，還說要自己洗", "fix": "借妳的衣服妳慢慢穿，我不催。是我太沒禮貌了，當下沒有發現，對不起"},
+ {"id": "c26", "fault": "沒有買藍寶堅尼給妳", "fix": "請鍾和蓉買給我", "cat": ["我也想坐"]},
+ {"id": "c27", "fault": "從來沒有買過小桃給妳", "fix": "笨蛋因為你真的好多小桃，我是有看到紙膠帶小桃，但感覺沒有很有用哈哈哈"},
+ {"id": "c28", "fault": "分手了還叫別人買聖誕禮物", "fix": "解爛，我承認我扣100分，我去煮牛肉麵給你可以原諒我嗎"}
+];
+const KEY='judge-v2',$=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const KIT=['kitten-full.jpg','kitten-full3.jpg','kitten-full4.jpg','kitten-full2.jpg'],TAB=['tabby-full.jpg','tabby-full2.jpg','tabby-full3.jpg'];let yn=0,tn=0;[...KIT,...TAB].forEach(u=>new Image().src=u);
+let S={cases:SEED,votes:{},notes:{},view:'start',i:0},busy=0;
+const pack=()=>({v:2,votes:S.votes,notes:S.notes,view:S.view,i:S.i});
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(pack()))}catch{}};
+const say=(t,who='white')=>{$('say').textContent=t;$('say').className=who==='tabby'?'r':'';const c=$(who);c.classList.remove('talk');void c.offsetWidth;c.classList.add('talk')};
+const glare=on=>$('tab').setAttribute('href',on?'tabby.jpg':'tabby-face.jpg');
+const PAW=(a,b,t)=>`<svg viewBox="0 0 60 44"><path d="M4 24Q4 3 30 3Q56 3 56 24Q56 42 30 42Q4 42 4 24Z" fill="${a}" stroke="${b}" stroke-width="3"/><path d="M22 28V39M38 28V39" stroke="${t}" stroke-width="3" stroke-linecap="round"/></svg>`;
+$('paws').innerHTML=`<div>${PAW('#fff','#efcfd0','#e3b5b8').repeat(2)}</div><div>${PAW('#a5825f','#7d5d42','#65432f').repeat(2)}</div>`;
+
+function show(v){
+  S.view=v;$('court').dataset.view=v;$('kit').setAttribute('href',v==='end'?'kitten-near.jpg':'kitten.jpg');for(const x of ['start','case','end'])$(x).hidden=x!==v;
+  if(v==='start'){glare(0);$('n0').textContent=S.cases.length;say('今天要審誰？')}
+  if(v==='case')drawCase();
+  if(v==='end')drawEnd();
+  const n=$('nap');if(v==='end'&&!matchMedia('(prefers-reduced-motion:reduce)').matches)n.play().catch(()=>{});else n.pause();
+  save();
+}
+function drawCase(){
+  const c=S.cases[S.i],v=S.votes[c.id];
+  const n=S.cases.length;$('prev').disabled=!S.i;$('pnum').textContent=`${S.i+1} / ${n}`;$('pbar').style.width=(S.i+1)/n*100+'%';$('worst').hidden=!c.worst;glare(c.worst);
+  $('fault').textContent=c.fault;$('fix').textContent=c.fix;
+  $('yes').className=v==='yes'?'on':'';$('no').className=v==='no'?'on':'';
+  const L=c.cat||[['說來聽聽'],['嗯？再說一次','tabby'],['我有在聽'],['你自己招的喔','tabby']][S.i%4];say(...L);
+}
+function vote(v){
+  if(busy||S.view!=='case')return;
+  S.votes[S.cases[S.i].id]=v;save();
+  $('sealt').textContent=v==='yes'?'同意':'拒絕';const up=v==='no'&&tn%3===2;if(v==='yes')$('pk').src=KIT[yn++%4];else $('pt').src=TAB[tn++%3];$('pop').className='on '+v+(up?' up':'');
+  busy=setTimeout(next,1200);
+}
+function next(){
+  if(!busy)return;clearTimeout(busy);busy=0;$('pop').className='';
+  const n=S.cases.length;let j=-1;
+  for(let d=1;d<=n;d++){const q=(S.i+d)%n;if(!S.votes[S.cases[q].id]){j=q;break}}
+  if(j<0)show('end');else{S.i=j;show('case')}
+  scrollTo(0,0);
+}
+function tally(){const t=S.cases.length,y=S.cases.filter(c=>S.votes[c.id]==='yes').length;return{t,y,n:t-y,r:Math.round(y/t*100)}}
+const ruling=({t,y,r})=>y===t?'全數同意。被告當庭釋放，今天就開始做到。':r>=60?'多數同意。同意的馬上開始做，被拒絕的回去重想。':y?'同意的先開始做。其他的，被告應先聽庭上說完，再提新方法。':'全部退回。先不急著給方法，被告應好好聽庭上說。';
+function drawEnd(){
+  const a=tally();
+  $('rate').textContent=a.r+'%';$('count').innerHTML=`同意 ${a.y} 題，拒絕 ${a.n} 題<br><span class="soft">共 ${a.t} 題</span>`;
+  $('bar').innerHTML=S.cases.map(c=>`<svg class="${S.votes[c.id]}"><use href="#paw"/></svg>`).join('');
+  $('ruling').textContent=ruling(a);
+  $('list').innerHTML=S.cases.map(c=>{const no=S.votes[c.id]==='no';return `<li class="${no?'no':''}"><button class="flip" data-id="${c.id}" aria-label="${no?'拒絕，點一下改成同意':'同意，點一下改成拒絕'}">${no?'拒絕':'同意'}</button><div>${esc(c.fault)}<br><span class="soft">${esc(c.fix)}</span>${no?`<textarea id="note-${esc(c.id)}" data-id="${esc(c.id)}" rows="2" aria-label="庭上希望怎麼改" placeholder="庭上希望怎麼改？（可以不寫）">${esc(S.notes[c.id]||'')}</textarea>`:''}</div></li>`}).join('');
+  glare(a.r<60);
+  say(a.y===a.t?'全部過關，喵！':a.r>=60?'大部分過關，喵':a.y?'剩下的，重想':'通通重寫',a.r>=60?'white':'tabby');
+}
+async function copy(btn,text){
+  const old=btn.dataset.t||(btn.dataset.t=btn.textContent);
+  try{await navigator.clipboard.writeText(text);btn.textContent='已複製'}
+  catch{btn.textContent='無法複製，請截圖'}
+  setTimeout(()=>btn.textContent=old,1800);
+}
+const fresh=()=>{S.votes={};S.notes={};S.i=0};
+
+$('go').onclick=()=>{fresh();show('case');scrollTo(0,0)};
+$('yes').onclick=()=>vote('yes');$('no').onclick=()=>vote('no');
+$('pop').onclick=next;
+// 背景音樂：瀏覽器規定要點過畫面才能出聲，所以第一次點擊時開始放；右上角可以關
+const bgm=$('bgm');let want=true,away=false;
+try{want=localStorage.getItem('judge-music')!=='off'}catch{}
+const mus=()=>$('mus').setAttribute('aria-pressed',!bgm.paused);
+bgm.onplay=bgm.onpause=mus;
+const sing=()=>bgm.play().catch(()=>{});
+document.addEventListener('click',e=>{if(want&&bgm.paused&&!e.target.closest('#mus'))sing()});
+$('mus').onclick=()=>{want=bgm.paused;want?sing():bgm.pause();try{localStorage.setItem('judge-music',want?'on':'off')}catch{}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden){away=!bgm.paused;bgm.pause()}else if(away){away=false;sing()}});
+$('last').onclick=()=>{$('mono').showModal();$('mono').scrollTop=0;$('mono').focus();document.documentElement.style.overflow='hidden'};
+$('shut').onclick=()=>$('mono').close();
+$('mono').onclose=()=>document.documentElement.style.overflow='';
+$('nap').onclick=e=>{const n=e.target;n.paused?n.play().catch(()=>{}):n.pause()};
+$('prev').onclick=()=>{if(!busy&&S.i){S.i--;show('case')}};
+$('again').onclick=()=>{fresh();show('start');scrollTo(0,0)};
+$('list').onclick=e=>{const d=e.target.closest('.flip')?.dataset.id;if(d){S.votes[d]=S.votes[d]==='yes'?'no':'yes';drawEnd();save();$('list').querySelector(`[data-id="${d}"]`).focus({preventScroll:true})}};
+$('list').oninput=e=>{S.notes[e.target.dataset.id]=e.target.value;save()};
+$('copy').onclick=e=>{const a=tally();copy(e.target,`【本喵開庭 判決書】\n同意率 ${a.r}%（共 ${a.t} 題，同意 ${a.y} 題，拒絕 ${a.n} 題）\n${ruling(a)}\n\n`+S.cases.map((c,k)=>{const no=S.votes[c.id]==='no',m=(S.notes[c.id]||'').trim();return `${k+1}. ${no?'拒絕':'同意'}｜${c.fault}\n   解決方法：${c.fix}${no&&m?`\n   庭上希望：${m}`:''}`}).join('\n'))};
+function start(d){
+  let o=d&&d.v===2?d:null;
+  if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch{}
+  if(o&&o.v===2&&$(o.view))S={...S,votes:o.votes||{},notes:o.notes||{},view:o.view,i:o.i};
+  S.i=Math.max(0,Math.min(S.i|0,S.cases.length-1));
+  if(S.view==='end'&&!S.cases.every(c=>S.votes[c.id]))S.view='start';
+  show(S.view);
+}
+const hot=window.claude?.hot;
+hot?.snapshot?.(pack);
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+</body>
+</html>
